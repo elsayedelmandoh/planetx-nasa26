@@ -218,20 +218,8 @@ contributions are welcome! if you'd like to improve this project, please follow 
 6. make sure `make lint` and `make test` pass.
 7. open a pull request.
 
-## author
+## Author
 
-the team behind planetx-nasa26, built for the 2026 nasa space apps challenge "planet x and spherex".
+developed by
 
-| member | role |
-|---|---|
-| elsayed elmandoh | data engineer, research, project lead |
-| youssef | web frontend |
-| mostafa | research |
-| salma | research |
-| hazem | devops and coding |
-| mohsen | graphics |
-
-[![github](https://img.shields.io/badge/GitHub-planetx--nasa26-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elsayedelmandoh/planetx-nasa26)
-[![spaceapps](https://img.shields.io/badge/NASA%20Space%20Apps%202026-0B3D91?style=for-the-badge&logoColor=white)](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/)
-
-[![linkedin](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/elsayed-elmandoh-b5849a1b8/)
+* elsayed elmandoh - nlp/llm engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
