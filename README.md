@@ -1,111 +1,111 @@
-# planetx-nasa26
+# PlanetX NASA26
 
 <p align="center">
-  <img src="docs/deliverables/03-screenshots/01-home.png" alt="planetx-nasa26 landing page: spot the movers in the sky" width="48%">
+  <img src="docs/deliverables/03-screenshots/01-home.png" alt="PlanetX NASA26 landing page: spot the movers in the sky" width="48%">
   &nbsp;
-  <img src="docs/deliverables/03-screenshots/03-epsilon-indi-b-detection.png" alt="epsilon indi b difference image with the detected high-proper-motion object marked" width="48%">
+  <img src="docs/deliverables/03-screenshots/03-epsilon-indi-b-detection.png" alt="Epsilon Indi B difference image with the detected high-proper-motion object marked" width="48%">
 </p>
 <p align="center">
-  <img src="docs/deliverables/03-screenshots/02-wise-0855-frame.png" alt="spherex d6 survey-pass coadd of wise 0855, real data" width="48%">
+  <img src="docs/deliverables/03-screenshots/02-wise-0855-frame.png" alt="SPHEREx D6 survey-pass coadd of WISE 0855, real data" width="48%">
   &nbsp;
-  <img src="docs/deliverables/03-screenshots/04-barnards-star-frame.png" alt="spherex d2 survey-pass coadd of barnard's star, real data" width="48%">
+  <img src="docs/deliverables/03-screenshots/04-barnards-star-frame.png" alt="SPHEREx D2 survey-pass coadd of Barnard's Star, real data" width="48%">
 </p>
 <p align="center">
-  <img src="docs/deliverables/03-screenshots/06-explore.png" alt="explore page with the five challenge targets and the spherex gallery" width="48%">
+  <img src="docs/deliverables/03-screenshots/06-explore.png" alt="Explore page with the five challenge targets and the SPHEREx gallery" width="48%">
   &nbsp;
-  <img src="docs/deliverables/03-screenshots/07-museum.png" alt="museum halls explaining the science behind the project" width="48%">
+  <img src="docs/deliverables/03-screenshots/07-museum.png" alt="Museum halls explaining the science behind the project" width="48%">
 </p>
 
-public web tool to blink spherex sky images over time, so anyone can spot moving and variable objects. built for the 2026 nasa space apps challenge "planet x and spherex". planet x is the motivation: this tool makes no discovery claims.
+Public web tool to blink SPHEREx sky images over time, so anyone can spot moving and variable objects. Built for the 2026 NASA Space Apps Challenge "Planet X and SPHEREx". Planet X is the motivation: this tool makes no discovery claims.
 
-live demo: https://elsayedelmandoh-planetx-nasa26.static.hf.space
-space page: https://huggingface.co/spaces/elsayedelmandoh/planetx-nasa26
+Live demo: https://elsayedelmandoh-planetx-nasa26.static.hf.space
+Space page: https://huggingface.co/spaces/elsayedelmandoh/planetx-nasa26
 
-## table of contents
+## Table of Contents
 
-- [overview](#overview)
-- [key features](#key-features)
-- [setup](#setup)
-  - [0. prerequisites](#0-prerequisites)
-  - [1. clone the repository](#1-clone-the-repository)
-  - [2. create the environment](#2-create-the-environment)
-  - [3. environment variables](#3-environment-variables)
-- [usage](#usage)
-- [repository map](#repository-map)
-- [benchmark targets](#benchmark-targets)
-- [data credit](#data-credit)
-- [contributing](#contributing)
-- [author](#author)
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Setup](#setup)
+  - [0. Prerequisites](#0-prerequisites)
+  - [1. Clone the Repository](#1-clone-the-repository)
+  - [2. Create the Environment](#2-create-the-environment)
+  - [3. Environment Variables](#3-environment-variables)
+- [Usage](#usage)
+- [Repository Map](#repository-map)
+- [Benchmark Targets](#benchmark-targets)
+- [Data Credit](#data-credit)
+- [Contributing](#contributing)
+- [Author](#author)
 
-## overview
+## Overview
 
-**hook / problem.** nasa's spherex mission maps the whole sky every six months in 102 near-infrared bands and returns images of more than a billion objects. comets, asteroids, brown dwarfs, and variable stars reveal themselves by shifting position or brightness between epochs, but no single person can sift through that volume alone. the only route today is to pull fits files from irsa by hand and blink them in a local viewer.
+**Hook / problem.** NASA's SPHEREx mission maps the whole sky every six months in 102 near-infrared bands and returns images of more than a billion objects. Comets, asteroids, brown dwarfs, and variable stars reveal themselves by shifting position or brightness between epochs, but no single person can sift through that volume alone. The only route today is to pull FITS files from IRSA by hand and blink them in a local viewer.
 
-**goal.** a public web tool where anyone types a right ascension and declination, picks a field of view, and watches that patch of sky blink through the spherex epochs, so a moving or variable object is obvious in seconds instead of hours.
+**Goal.** A public web tool where anyone types a right ascension and declination, picks a field of view, and watches that patch of sky blink through the SPHEREx epochs, so a moving or variable object is obvious in seconds instead of hours.
 
-**solution / aha moment.** an offline python pipeline pulls real spherex dr1 and qr3 level 2 visits from nasa/ipac irsa (sia v2) and cuts 7.5 arcmin cutouts centred on each target's proper-motion-propagated position (gaia dr3). it masks bad pixels from the flags extension, reprojects to one north-up grid, and median-stacks each survey pass. it then makes background-subtracted difference images between passes and runs a rule-based detector with a gaia dr3 cross-match plus an ml real-bogus classifier. pngs and json land in `web/cache/`, and a static site (youssef's landing design plus the blink tool) plays them. the aha moment is the shift itself: a dot that was not there a second ago, and the tool saying what it is.
+**Solution / aha moment.** An offline Python pipeline pulls real SPHEREx DR1 and QR3 Level 2 visits from NASA/IPAC IRSA (SIA v2) and cuts 7.5 arcmin cutouts centred on each target's proper-motion-propagated position (Gaia DR3). It masks bad pixels from the flags extension, reprojects to one north-up grid, and median-stacks each survey pass. It then makes background-subtracted difference images between passes and runs a rule-based detector with a Gaia DR3 cross-match plus an ML real-bogus classifier. PNGs and JSON land in `web/cache/`, and a static site (Youssef's landing design plus the blink tool) plays them. The aha moment is the shift itself: a dot that was not there a second ago, and the tool saying what it is.
 
-**results.** read from `web/cache/index.json`, the pass json files and `web/cache/ml_metrics.json`:
+**Results.** Read from `web/cache/index.json`, the pass JSON files and `web/cache/ml_metrics.json`:
 
-| item | value |
+| Item | Value |
 |---|---:|
-| benchmark targets | 5 |
-| target-detector combinations | 13 |
-| survey-pass coadds | 40 (3 or more per target and detector, 4 for epsilon indi b) |
-| difference images | 27 |
-| spherex visits stacked | 698 (summed over the pass coadds, a visit in two detectors counts twice) |
-| classifier recall | 0.935 |
-| classifier false positive rate | 0.046 |
-| classifier roc auc | 0.992 |
-| classifier n_train / n_test | 864 / 216 |
+| Benchmark targets | 5 |
+| Target-detector combinations | 13 |
+| Survey-pass coadds | 40 (3 or more per target and detector, 4 for Epsilon Indi B) |
+| Difference images | 27 |
+| SPHEREx visits stacked | 698 (summed over the pass coadds, a visit in two detectors counts twice) |
+| Classifier recall | 0.935 |
+| Classifier false positive rate | 0.046 |
+| Classifier ROC AUC | 0.992 |
+| Classifier n_train / n_test | 864 / 216 |
 
-headline: epsilon indi b (detector 6) is detected as a known high-proper-motion object in every difference frame (`diff-1-2`, `diff-2-3`, `diff-3-4`, peaks at 48, 55 and 37 sigma). this is a recovery of a known object, not a discovery.
+Headline: Epsilon Indi B (detector 6) is detected as a known high-proper-motion object in every difference frame (`diff-1-2`, `diff-2-3`, `diff-3-4`, peaks at 48, 55 and 37 sigma). This is a recovery of a known object, not a discovery.
 
-honest limits:
+Honest limits:
 
-* static site: no live queries. only precomputed targets are browsable.
-* one detector per target for epsilon indi b, rw aurigae and r draconis. wise 0855 and barnard's star have more.
-* bright stars saturate. barnard's star core is shown as saturated, not measured.
-* wise 0855 motion between passes is below the detection threshold.
-* the classifier is trained on injected movers plus real static-star residuals, so its scores rank candidates and are not proof of anything.
+* Static site: no live queries. Only precomputed targets are browsable.
+* One detector per target for Epsilon Indi B, RW Aurigae and R Draconis. WISE 0855 and Barnard's Star have more.
+* Bright stars saturate. Barnard's Star core is shown as saturated, not measured.
+* WISE 0855 motion between passes is below the detection threshold.
+* The classifier is trained on injected movers plus real static-star residuals, so its scores rank candidates and are not proof of anything.
 
-## key features
+## Key Features
 
-* **coordinate input:** ra and dec in decimal degrees or sexagesimal (`08h 55m 10.8s`), parsed with astropy. shipped.
-* **benchmark target presets:** the five required targets as one-click buttons. shipped.
-* **url params:** `?ra=...&dec=...&fov=...` plus `det` and `mode`, so any view is shareable. shipped.
-* **blink player:** cycles the survey-pass coadds, which is where movers pop. shipped.
-* **survey-pass coadds:** median stack of each pass after bad-pixel masking and reprojection. shipped.
-* **difference images:** background-subtracted, pass minus pass. shipped.
-* **expected-motion arrow:** drawn from gaia dr3 proper motion. shipped.
-* **rule-based detector + gaia cross-match:** 5-sigma threshold, dipole pairing, proper-motion match, gaia dr3 labels. shipped.
-* **ml score:** real-bogus classifier score per detection. shipped.
-* **saturated-core display:** saturated pixels render white. shipped.
-* **offline re-render:** rebuild frames from cached cutouts with `--offline`. shipped.
-* **live queries for any coordinate:** not shipped. the site is static.
+* **Coordinate input:** RA and Dec in decimal degrees or sexagesimal (`08h 55m 10.8s`), parsed with Astropy. Shipped.
+* **Benchmark target presets:** the five required targets as one-click buttons. Shipped.
+* **URL params:** `?ra=...&dec=...&fov=...` plus `det` and `mode`, so any view is shareable. Shipped.
+* **Blink player:** cycles the survey-pass coadds, which is where movers pop. Shipped.
+* **Survey-pass coadds:** median stack of each pass after bad-pixel masking and reprojection. Shipped.
+* **Difference images:** background-subtracted, pass minus pass. Shipped.
+* **Expected-motion arrow:** drawn from Gaia DR3 proper motion. Shipped.
+* **Rule-based detector + Gaia cross-match:** 5-sigma threshold, dipole pairing, proper-motion match, Gaia DR3 labels. Shipped.
+* **ML score:** real-bogus classifier score per detection. Shipped.
+* **Saturated-core display:** saturated pixels render white. Shipped.
+* **Offline re-render:** rebuild frames from cached cutouts with `--offline`. Shipped.
+* **Live queries for any coordinate:** not shipped. The site is static.
 * **102-band spectra:** not shipped.
-* **flag overlay:** not shipped.
-* **aladin panel:** not shipped.
+* **Flag overlay:** not shipped.
+* **Aladin panel:** not shipped.
 
-## setup
+## Setup
 
-### 0. prerequisites
+### 0. Prerequisites
 
-before running this project, ensure you have the following installed:
+Before running this project, ensure you have the following installed:
 
-* [git](https://git-scm.com/)
-* [uv](https://docs.astral.sh/uv/), or python 3.12 with pip
-* network access to irsa for precompute runs, serving and tests need none
-* optionally [anaconda](https://www.anaconda.com/) or miniconda if you prefer a conda environment
+* [Git](https://git-scm.com/)
+* [uv](https://docs.astral.sh/uv/), or Python 3.12 with pip
+* Network access to IRSA for precompute runs, serving and tests need none
+* Optionally [Anaconda](https://www.anaconda.com/) or Miniconda if you prefer a Conda environment
 
-### 1. clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/elsayedelmandoh/planetx-nasa26
 cd planetx-nasa26
 ```
 
-### 2. create the environment
+### 2. Create the Environment
 
 ```bash
 # with uv, what the repo and ci use
@@ -117,45 +117,45 @@ conda activate planetx-nasa26
 pip install -e . pytest httpx ruff
 ```
 
-### 3. environment variables
+### 3. Environment Variables
 
-copy the example file and fill it in. `.env` is gitignored, never commit it.
+Copy the example file and fill it in. `.env` is gitignored, never commit it.
 
 ```bash
 cp .env.example .env
 ```
 
-| variable | default | what it does |
+| Variable | Default | What it does |
 |---|---|---|
-| `ENV` | `development` | runtime environment label |
-| `LOG_LEVEL` | `INFO` | log verbosity |
-| `API_HOST` | `0.0.0.0` | api bind address |
-| `API_PORT` | `8000` | api port |
-| `INBOUND_API_KEY` | empty | when set, requests must send `x-api-key` |
+| `ENV` | `development` | Runtime environment label |
+| `LOG_LEVEL` | `INFO` | Log verbosity |
+| `API_HOST` | `0.0.0.0` | API bind address |
+| `API_PORT` | `8000` | API port |
+| `INBOUND_API_KEY` | empty | When set, requests must send `x-api-key` |
 
-values that are not secret, the data release, the fov presets, and the benchmark targets, live in `configs/default.yaml`. `.env` overrides the yaml when both set the same key.
+Values that are not secret, the data release, the FOV presets, and the benchmark targets, live in `configs/default.yaml`. `.env` overrides the YAML when both set the same key.
 
-## usage
+## Usage
 
-to run the application locally:
+To run the application locally:
 
 ```bash
 make serve
 ```
 
-then open http://localhost:8000/
+Then open http://localhost:8000/
 
-| command | what it does |
+| Command | What it does |
 |---|---|
-| `make serve` | run the fastapi app with reload on port 8000 |
-| `make test` | run the offline test suite |
-| `make eval` | run the offline eval gate |
-| `make lint` | ruff check plus format check |
-| `make format` | ruff format plus ruff autofix |
+| `make serve` | Run the FastAPI app with reload on port 8000 |
+| `make test` | Run the offline test suite |
+| `make eval` | Run the offline eval gate |
+| `make lint` | Ruff check plus format check |
+| `make format` | Ruff format plus Ruff autofix |
 
-the api answers `GET /health` and `GET /api/targets`. the frontend is served from `web/` at `/`. the live site is a static hugging face space that serves `web/` as is.
+The API answers `GET /health` and `GET /api/targets`. The frontend is served from `web/` at `/`. The live site is a static Hugging Face Space that serves `web/` as is.
 
-precompute (needs irsa network access, `--offline` re-renders from cached cutouts):
+Precompute (needs IRSA network access, `--offline` re-renders from cached cutouts):
 
 ```bash
 uv run python -m src.utils.data_acquisition --target "<name>" --detector dN   # one target and detector
@@ -166,60 +166,60 @@ uv run python -m src.utils.ml_classifier score
 uv run python -m src.evals.runner --gate
 ```
 
-## repository map
+## Repository Map
 
-| path | holds |
+| Path | Holds |
 |---|---|
-| `web/` | static site: `home.html` (landing), `index.html` (blink tool), `team.html`, `app.js`, `styles.css`, `cache/` (precomputed pngs, json, `index.json`, `ml_metrics.json`) |
-| `src/api/` | fastapi app and routes, serves `web/` at `/` |
-| `src/core/` | settings loader (`configs/*.yaml` + `.env`), logging |
-| `src/utils/` | `data_acquisition.py` (irsa pull, cutouts, passes, cache), `data_processing.py` (masking, reprojection, stacking, difference, detector), `ml_classifier.py` (real-bogus train and score), coordinate parsing |
-| `src/evals/` | offline eval gate: checks the 5 targets each have 3 or more survey passes |
-| `configs/` | values: data release, fov presets, benchmark targets |
+| `web/` | Static site: `home.html` (landing), `index.html` (blink tool), `team.html`, `app.js`, `styles.css`, `cache/` (precomputed PNGs, JSON, `index.json`, `ml_metrics.json`) |
+| `src/api/` | FastAPI app and routes, serves `web/` at `/` |
+| `src/core/` | Settings loader (`configs/*.yaml` + `.env`), logging |
+| `src/utils/` | `data_acquisition.py` (IRSA pull, cutouts, passes, cache), `data_processing.py` (masking, reprojection, stacking, difference, detector), `ml_classifier.py` (real-bogus train and score), coordinate parsing |
+| `src/evals/` | Offline eval gate: checks the 5 targets each have 3 or more survey passes |
+| `configs/` | Values: data release, FOV presets, benchmark targets |
 | `data/` | `raw/` downloads, `processed/` cached cutouts, `samples/` small fixtures |
-| `evals/` | benchmark notes and figures |
-| `notebooks/` | exploration: data acquisition, eda, data processing |
-| `tests/` | unit, integration. offline by default |
-| `docs/project-definition/` | problem, goal, architecture, api contract, decision log |
-| `docs/deliverables/` | presentation draft (`02-presentation/`), screenshots (`03-screenshots/`) |
-| `docs/.internal/` | agent plans and notes, not product docs |
-| `.github/workflows/` | `ci.yml` (lint, test, eval gate) and `deploy.yml` (static hugging face space deploy) |
+| `evals/` | Benchmark notes and figures |
+| `notebooks/` | Exploration: data acquisition, EDA, data processing |
+| `tests/` | Unit, integration. Offline by default |
+| `docs/project-definition/` | Problem, goal, architecture, API contract, decision log |
+| `docs/deliverables/` | Presentation draft (`02-presentation/`), screenshots (`03-screenshots/`) |
+| `docs/.internal/` | Agent plans and notes, not product docs |
+| `.github/workflows/` | `ci.yml` (lint, test, eval gate) and `deploy.yml` (static Hugging Face Space deploy) |
 
-every folder holds an `00-quickstart.md` with the details for that folder.
+Every folder holds an `00-quickstart.md` with the details for that folder.
 
-## benchmark targets
+## Benchmark Targets
 
-| target | ra (deg) | dec (deg) | kind | detector | survey passes |
+| Target | RA (deg) | Dec (deg) | Kind | Detector | Survey passes |
 |---|---:|---:|---|---|---:|
-| WISE 0855 | 133.795129 | -7.245147 | fast-moving brown dwarf | d1, d2, d4, d5, d6 | 3 each |
-| Barnard's Star | 269.452075 | +4.693364 | high proper-motion red dwarf | d1 to d5 | 3 each |
-| Epsilon Indi B | 331.044147 | -56.782844 | binary brown dwarfs | d6 | 4 |
-| RW Aurigae | 76.956375 | +30.401389 | variable star | d2 | 3 |
-| R Draconis | 248.167625 | +66.755000 | variable star | d3 | 3 |
+| WISE 0855 | 133.795129 | -7.245147 | Fast-moving brown dwarf | d1, d2, d4, d5, d6 | 3 each |
+| Barnard's Star | 269.452075 | +4.693364 | High proper-motion red dwarf | d1 to d5 | 3 each |
+| Epsilon Indi B | 331.044147 | -56.782844 | Binary brown dwarfs | d6 | 4 |
+| RW Aurigae | 76.956375 | +30.401389 | Variable star | d2 | 3 |
+| R Draconis | 248.167625 | +66.755000 | Variable star | d3 | 3 |
 
-coordinates live in `configs/default.yaml` and load as preset buttons from `GET /api/targets`. detectors and passes come from `web/cache/index.json`.
+Coordinates live in `configs/default.yaml` and load as preset buttons from `GET /api/targets`. Detectors and passes come from `web/cache/index.json`.
 
-## data credit
+## Data Credit
 
-spherex data: nasa / jpl-caltech / ipac via the nasa/ipac infrared science archive (irsa).
+SPHEREx data: NASA / JPL-Caltech / IPAC via the NASA/IPAC Infrared Science Archive (IRSA).
 
-- spherex dr1 doi: [10.26131/IRSA678](https://doi.org/10.26131/IRSA678)
-- spherex qr3 doi: [10.26131/IRSA662](https://doi.org/10.26131/IRSA662)
+- SPHEREx DR1 DOI: [10.26131/IRSA678](https://doi.org/10.26131/IRSA678)
+- SPHEREx QR3 DOI: [10.26131/IRSA662](https://doi.org/10.26131/IRSA662)
 
-## contributing
+## Contributing
 
-contributions are welcome! if you'd like to improve this project, please follow these steps:
+Contributions are welcome! If you'd like to improve this project, please follow these steps:
 
-1. fork the repository.
-2. create a branch for your feature or bug fix (`git checkout -b feature/my-new-feature`).
-3. keep the repeatable logic in `src/`, not in a notebook, and add one small test for it.
-4. commit your changes with clear messages (`git commit -m 'add some feature'`).
-5. push to your fork (`git push origin feature/my-new-feature`).
-6. make sure `make lint` and `make test` pass.
-7. open a pull request.
+1. Fork the repository.
+2. Create a branch for your feature or bug fix (`git checkout -b feature/my-new-feature`).
+3. Keep the repeatable logic in `src/`, not in a notebook, and add one small test for it.
+4. Commit your changes with clear messages (`git commit -m 'add some feature'`).
+5. Push to your fork (`git push origin feature/my-new-feature`).
+6. Make sure `make lint` and `make test` pass.
+7. Open a pull request.
 
 ## Author
 
-developed by
+Developed by
 
-* elsayed elmandoh - nlp/llm engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
+* Elsayed Elmandoh - NLP/LLM Engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
