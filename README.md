@@ -18,8 +18,9 @@
 
 Public web tool to blink SPHEREx sky images over time, so anyone can spot moving and variable objects. Built for the 2026 NASA Space Apps Challenge "Planet X and SPHEREx". Planet X is the motivation: this tool makes no discovery claims.
 
-Live demo: https://huggingface.co/spaces/elsayedelmandoh/planetx-nasa26
-Direct app: https://elsayedelmandoh-planetx-nasa26.static.hf.space
+**Live demo:** https://huggingface.co/spaces/elsayedelmandoh/planetx-nasa26
+
+**Direct app:** https://elsayedelmandoh-planetx-nasa26.static.hf.space
 
 ## Table of Contents
 
